@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="Rock-Paper-Scissors card fighting game - Choose your fighter and battle!">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Card Fighter">
+
+    <title>Card Fighter - RPS Battle Game</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon.svg">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Main Game Container -->
+    <div id="app" class="app-container">
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu" class="screen active">
+            <div class="menu-container">
+                <h1 class="game-title">CARD FIGHTER</h1>
+                <p class="game-subtitle">Rock • Paper • Scissors</p>
+
+                <div class="menu-buttons">
+                    <button class="btn btn-primary" data-action="start-game">Start Game</button>
+                    <button class="btn btn-secondary" data-action="how-to-play">How to Play</button>
+                    <button class="btn btn-secondary" data-action="settings">Settings</button>
+                    <button class="btn btn-secondary" data-action="about">About</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Character Select Screen -->
+        <div id="character-select" class="screen">
+            <div class="screen-header">
+                <button class="btn-back" data-action="back">←</button>
+                <h2>Choose Your Fighter</h2>
+                <div class="spacer"></div>
+            </div>
+
+            <div class="character-grid">
+                <!-- Characters will be dynamically generated -->
+            </div>
+
+            <div class="selection-info">
+                <div id="player-selection" class="selection-box">
+                    <p>Player 1</p>
+                    <div class="selected-character">Select a character</div>
+                </div>
+                <div id="opponent-selection" class="selection-box">
+                    <p>Opponent (AI)</p>
+                    <div class="selected-character">Select a character</div>
+                </div>
+            </div>
+
+            <button id="start-battle-btn" class="btn btn-primary" disabled data-action="start-battle">
+                Start Battle
+            </button>
+        </div>
+
+        <!-- Battle Screen -->
+        <div id="battle-screen" class="screen">
+            <!-- Opponent Area -->
+            <div class="fighter-area opponent-area">
+                <div class="fighter-info">
+                    <div class="fighter-portrait opponent-portrait"></div>
+                    <div class="fighter-details">
+                        <h3 class="fighter-name"></h3>
+                        <div class="health-bar-container">
+                            <div class="health-bar opponent-health">
+                                <div class="health-fill"></div>
+                            </div>
+                            <span class="health-text">10/10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Battle Arena / Animation Area -->
+            <div class="battle-arena">
+                <div class="round-info">
+                    <span id="round-counter">Round 1/3</span>
+                </div>
+
+                <div id="move-display" class="move-display">
+                    <div class="move-card player-move-card">
+                        <div class="move-icon"></div>
+                        <div class="move-name"></div>
+                    </div>
+                    <div class="vs-text">VS</div>
+                    <div class="move-card opponent-move-card">
+                        <div class="move-icon"></div>
+                        <div class="move-name"></div>
+                    </div>
+                </div>
+
+                <div id="result-display" class="result-display hidden">
+                    <div class="result-text"></div>
+                    <div class="damage-text"></div>
+                </div>
+
+                <div id="timer-display" class="timer-display">
+                    <div class="timer-ring">
+                        <svg class="timer-svg" viewBox="0 0 100 100">
+                            <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                            <circle class="timer-circle" cx="50" cy="50" r="45"></circle>
+                        </svg>
+                        <span class="timer-text">5</span>
+                    </div>
+                    <p class="timer-label">Choose your move!</p>
+                </div>
+            </div>
+
+            <!-- Player Area -->
+            <div class="fighter-area player-area">
+                <div class="fighter-info">
+                    <div class="fighter-details">
+                        <h3 class="fighter-name"></h3>
+                        <div class="health-bar-container">
+                            <div class="health-bar player-health">
+                                <div class="health-fill"></div>
+                            </div>
+                            <span class="health-text">10/10</span>
+                        </div>
+                    </div>
+                    <div class="fighter-portrait player-portrait"></div>
+                </div>
+
+                <!-- Move Selection Buttons -->
+                <div id="move-buttons" class="move-buttons">
+                    <!-- Buttons will be dynamically generated based on character -->
+                </div>
+            </div>
+
+            <!-- Battle Controls -->
+            <div class="battle-controls">
+                <button class="btn-icon" data-action="pause" title="Pause">⏸</button>
+                <button class="btn-icon" data-action="quit" title="Quit">🏠</button>
+            </div>
+        </div>
+
+        <!-- How to Play Screen -->
+        <div id="how-to-play" class="screen">
+            <div class="screen-header">
+                <button class="btn-back" data-action="back">←</button>
+                <h2>How to Play</h2>
+                <div class="spacer"></div>
+            </div>
+
+            <div class="content-scroll">
+                <section class="tutorial-section">
+                    <h3>🎮 Basic Rules</h3>
+                    <p>This is Rock-Paper-Scissors with a twist! Each character has three unique moves:</p>
+                    <ul>
+                        <li><strong>Rock moves</strong> (5 damage) - Heavy, powerful attacks</li>
+                        <li><strong>Paper moves</strong> (3 damage) - Balanced, versatile attacks</li>
+                        <li><strong>Scissors moves</strong> (1 damage) - Quick, precise attacks</li>
+                    </ul>
+                </section>
+
+                <section class="tutorial-section">
+                    <h3>⚔️ Combat System</h3>
+                    <p><strong>Standard RPS rules apply:</strong></p>
+                    <ul>
+                        <li>Rock beats Scissors</li>
+                        <li>Scissors beats Paper</li>
+                        <li>Paper beats Rock</li>
+                    </ul>
+                </section>
+
+                <section class="tutorial-section">
+                    <h3>💥 The Twist: Damage Calculation</h3>
+                    <p><strong>The loser takes damage equal to BOTH cards combined!</strong></p>
+                    <div class="example-box">
+                        <p><strong>Example:</strong></p>
+                        <p>You play Rock (5 damage)<br>
+                        Opponent plays Scissors (1 damage)<br>
+                        Rock beats Scissors<br>
+                        → Opponent takes 6 damage (5+1)</p>
+                    </div>
+                    <p>This means choosing the right move isn't just about winning—it's about managing damage!</p>
+                </section>
+
+                <section class="tutorial-section">
+                    <h3>🏆 Win Conditions</h3>
+                    <ul>
+                        <li><strong>K.O.:</strong> Reduce opponent's health to 0</li>
+                        <li><strong>Round Limit:</strong> After 3 rounds, player with most health wins</li>
+                        <li><strong>Sudden Death:</strong> If tied after 3 rounds, one final round decides!</li>
+                    </ul>
+                </section>
+
+                <section class="tutorial-section">
+                    <h3>⏱️ Timing</h3>
+                    <p>You have limited time to choose your move:</p>
+                    <ul>
+                        <li><strong>Normal Mode:</strong> 5 seconds</li>
+                        <li><strong>Hard Mode:</strong> 3 seconds</li>
+                    </ul>
+                    <p>If you don't choose in time, a random move is selected!</p>
+                </section>
+
+                <section class="tutorial-section">
+                    <h3>💡 Strategy Tips</h3>
+                    <ul>
+                        <li>High damage moves (Rock) deal more but also risk more if you lose</li>
+                        <li>Low damage moves (Scissors) are safer but harder to finish opponents</li>
+                        <li>Mix up your patterns—smart AI will learn your habits!</li>
+                        <li>Watch your health—sometimes a safe play is better than a risky one</li>
+                    </ul>
+                </section>
+            </div>
+
+            <button class="btn btn-primary" data-action="back">Got It!</button>
+        </div>
+
+        <!-- Settings Screen -->
+        <div id="settings-screen" class="screen">
+            <div class="screen-header">
+                <button class="btn-back" data-action="back">←</button>
+                <h2>Settings</h2>
+                <div class="spacer"></div>
+            </div>
+
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label for="difficulty-select">Difficulty</label>
+                    <select id="difficulty-select" class="setting-control">
+                        <option value="easy">Easy</option>
+                        <option value="normal" selected>Normal</option>
+                        <option value="hard">Hard</option>
+                    </select>
+                </div>
+
+                <div class="setting-item">
+                    <label for="sound-toggle">Sound Effects</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="sound-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label for="music-toggle">Music</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="music-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label for="vibration-toggle">Vibration</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="vibration-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-item">
+                    <label for="timer-mode">Timer Mode</label>
+                    <select id="timer-mode" class="setting-control">
+                        <option value="normal" selected>Normal (5s)</option>
+                        <option value="hard">Hard (3s)</option>
+                        <option value="practice">Practice (No Timer)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" data-action="reset-stats">Reset All Stats</button>
+        </div>
+
+        <!-- About Screen -->
+        <div id="about-screen" class="screen">
+            <div class="screen-header">
+                <button class="btn-back" data-action="back">←</button>
+                <h2>About</h2>
+                <div class="spacer"></div>
+            </div>
+
+            <div class="content-scroll">
+                <div class="about-content">
+                    <h1 class="game-title">CARD FIGHTER</h1>
+                    <p class="version">Version 1.0.0</p>
+
+                    <p>A Progressive Web App (PWA) rock-paper-scissors card fighting game with unique characters and strategic combat.</p>
+
+                    <h3>Features</h3>
+                    <ul>
+                        <li>4 unique characters with themed moves</li>
+                        <li>Strategic damage calculation system</li>
+                        <li>Multiple AI difficulty levels</li>
+                        <li>Mobile-optimized touch controls</li>
+                        <li>Offline play capability</li>
+                        <li>Installable as a mobile app</li>
+                    </ul>
+
+                    <h3>Characters</h3>
+                    <div class="character-list">
+                        <p><strong>Zephyra</strong> - The Tempest Dancer</p>
+                        <p><strong>Kragmaw</strong> - The Mountain's Fury</p>
+                        <p><strong>Vexilor</strong> - The Void Whisperer</p>
+                        <p><strong>Pyrraxis</strong> - The Flameheart</p>
+                    </div>
+
+                    <p class="credits">Created with ❤️ for mobile gaming</p>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" data-action="back">Back</button>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="screen">
+            <div class="game-over-content">
+                <h2 id="game-over-title" class="game-over-title">Victory!</h2>
+                <div id="game-over-message" class="game-over-message"></div>
+
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Rounds Played</span>
+                        <span id="rounds-played" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Final Health</span>
+                        <span id="final-health" class="stat-value">0</span>
+                    </div>
+                </div>
+
+                <div class="game-over-buttons">
+                    <button class="btn btn-primary" data-action="rematch">Rematch</button>
+                    <button class="btn btn-secondary" data-action="character-select">Change Character</button>
+                    <button class="btn btn-secondary" data-action="main-menu">Main Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading-screen" class="screen loading-screen hidden">
+            <div class="loading-content">
+                <div class="loading-spinner"></div>
+                <p>Loading...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Install Prompt -->
+    <div id="install-prompt" class="install-prompt hidden">
+        <p>Install Card Fighter for the best experience!</p>
+        <button id="install-btn" class="btn btn-small">Install</button>
+        <button id="dismiss-install" class="btn-close">×</button>
+    </div>
+
+    <script src="js/characters.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
